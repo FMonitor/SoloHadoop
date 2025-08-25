@@ -1,0 +1,21 @@
+version: '3.9'
+services:
+  master:
+    image: monitor-hadoop:3.3.6
+    container_name: hadoop-master
+    hostname: master
+    volumes:
+      - ./data/namenode:/usr/local/hadoop/dfs/namenode
+      - ./data/resourcemanager:/usr/local/hadoop/yarn/resourcemanager
+      - ./data/secondary:/usr/local/hadoop/dfs/secondary
+      - ./etc:/usr/local/hadoop/etc # 配置文件 core-site.xml 等
+    ports:
+      - "9870:9870"  # HDFS UI
+      - "8088:8088"  # YARN UI
+      - "2222:22"      # SSH
+    networks:
+      - solo-hadoop
+
+networks:
+  solo-hadoop:
+    external: true

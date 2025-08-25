@@ -1,0 +1,16 @@
+version: '3.9'
+services:
+  worker1:
+    image: monitor-hadoop:3.3.6
+    container_name: hadoop-worker1
+    hostname: worker1
+    volumes:
+      - ./data/datanode:/hadoop/dfs/datanode
+      - ./data/nodemanager:/hadoop/yarn/nodemanager
+      - ./logs:/usr/local/hadoop/logs  
+    networks:
+      - solo-hadoop
+
+networks:
+  solo-hadoop:
+    external: true
