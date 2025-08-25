@@ -1,0 +1,45 @@
+---
+- name: Install OpenJDK on all nodes with per-node logging
+  hosts: java_nodes
+  become: yes
+  gather_facts: yes
+
+  tasks:
+
+    - name: Ensure node logs directory exists
+      file:
+        path: /home/node/logs
+        state: directory
+        mode: '0755'
+
+    - block:
+        - name: Update apt cache
+          apt:
+            update_cache: yes
+
+        - name: Install OpenJDK 11
+          apt:
+            name: openjdk-11-jdk
+            state: present
+
+        - name: Verify Java installation
+          command: java -version
+          register: java_version
+          ignore_errors: yes
+
+        - name: Write Java version to node log
+          copy:
+            content: "{{ java_version.stderr_lines | join('\n') }}"
+            dest: "/home/node/logs/java_install_{{ inventory_hostname }}.log"
+          delegate_to: "{{ inventory_hostname }}"
+
+      rescue:
+        - name: Write failure info to node log
+          copy:
+            content: "Task failed on {{ inventory_hostname }}"
+            dest: "/home/node/logs/java_install_{{ inventory_hostname }}.log"
+          delegate_to: "{{ inventory_hostname }}"
+
+    - name: Print summary on controller
+      debug:
+        msg: "Node {{ inventory_hostname }} finished task, check /home/node/logs/java_install_{{ inventory_hostname }}.log"

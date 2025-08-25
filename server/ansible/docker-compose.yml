@@ -1,0 +1,39 @@
+version: '3.9'
+
+networks:
+  ansible-net:
+    driver: bridge
+
+services:
+  ansible-controller:
+    image: ansible-controller
+    container_name: ansible-controller
+    networks:
+      - ansible-net
+    tty: true
+    volumes:
+      - ./controller:/ansible   # 宿主机 controller 目录挂载到容器 /ansible
+
+  node1:
+    image: monitor-ssh
+    container_name: node1
+    networks:
+      - ansible-net
+    volumes:
+      - ./node1:/home/node     # 可选挂载，用于持久化文件
+
+  node2:
+    image: monitor-ssh
+    container_name: node2q
+    networks:
+      - ansible-net
+    volumes:
+      - ./node2:/home/node
+
+  node3:
+    image: monitor-ssh
+    container_name: node3
+    networks:
+      - ansible-net
+    volumes:
+      - ./node3:/home/node
